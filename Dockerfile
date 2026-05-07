@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-pip \
     python3-venv \
     libreoffice \
-    libreoffice-headless \
+    libreoffice-writer \
     fonts-dejavu \
     curl \
     ca-certificates \
@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd -m -s /bin/bash appuser
 
 # Set working directory
-WORKDIR /app
+WORKDIR /src
 
 # Create virtual environment
 RUN python3 -m venv /opt/venv
@@ -30,11 +30,11 @@ COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
-COPY app/ .
+COPY app/ ./app
 
 # Create temp directories with proper permissions
 RUN mkdir -p /tmp/docx2pdf/uploads /tmp/docx2pdf/output && \
-    chown -R appuser:appuser /app /tmp/docx2pdf
+    chown -R appuser:appuser /src /tmp/docx2pdf
 
 # Switch to non-root user
 USER appuser
@@ -43,4 +43,4 @@ USER appuser
 EXPOSE 8000
 
 # Run the application
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
