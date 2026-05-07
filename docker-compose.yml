@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  docx2pdf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docx2pdf-converter
+    ports:
+      - "8000:8000"
+    volumes:
+      - docx2pdf_temp:/tmp/docx2pdf
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  docx2pdf_temp:
