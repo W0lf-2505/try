@@ -32,15 +32,16 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY app/ ./app
 
-# Create temp directories with proper permissions
-RUN mkdir -p /tmp/docx2pdf/uploads /tmp/docx2pdf/output && \
-    chown -R appuser:appuser /src /tmp/docx2pdf
+# Only chown persistent directories — /tmp is handled at runtime
+RUN chown -R appuser:appuser /src
+
+# Tell LibreOffice to use a writable profile directory
+ENV HOME=/home/appuser
+ENV USERPROFILE=/home/appuser
 
 # Switch to non-root user
 USER appuser
 
-# Expose port
-EXPOSE 8000
-
-# Run the application
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Create temp dirs at runtime (persists correctly unlike build-time /tmp)
+CMD ["sh", "-c", "mkdir -p /tmp/docx2pdf/uploads /tmp/docx2pdf/output /tmp/lo_profile && \
+    uvicorn app.main:app --host 0.0.0.0 --port 8000"]
