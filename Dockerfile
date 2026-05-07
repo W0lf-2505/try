@@ -1,10 +1,14 @@
-FROM python:3.12-slim
+FROM debian:bookworm-slim
 
-# Install LibreOffice and dependencies
+# Install required packages including LibreOffice and dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-venv \
     libreoffice \
     libreoffice-headless \
     fonts-dejavu \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user for security
@@ -12,6 +16,10 @@ RUN useradd -m -s /bin/bash appuser
 
 # Set working directory
 WORKDIR /app
+
+# Create virtual environment
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy requirements first for better caching
 COPY app/requirements.txt .
