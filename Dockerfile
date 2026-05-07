@@ -9,6 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-headless \
     fonts-dejavu \
     curl \
+    ca-certificates \
+    lsb-release \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user for security
